@@ -94,6 +94,38 @@ std::set<std::string> boggle(const std::set<std::string>& dict, const std::set<s
 bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>& prefix, const std::vector<std::vector<char> >& board, 
 								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
 {
-//add your solution here!
+	if(r >= board.size() || c >= board[r].size())
+	{
+		return false;
+	}
 
+	word += board[r][c];
+	bool isWord = dict.find(word) != dict.end();
+	bool isPrefix = prefix.find(word) != prefix.end();
+	if(!isWord && !isPrefix)
+	{
+		return false;
+	}
+
+	bool foundLongerWord = false;
+	if(isPrefix)
+	{
+		long nextRow = static_cast<long>(r) + dr;
+		long nextCol = static_cast<long>(c) + dc;
+		if(nextRow >= 0 && nextCol >= 0 &&
+		   static_cast<std::size_t>(nextRow) < board.size() &&
+		   static_cast<std::size_t>(nextCol) < board[nextRow].size())
+		{
+			foundLongerWord = boggleHelper(
+				dict, prefix, board, word, result,
+				static_cast<unsigned int>(nextRow),
+				static_cast<unsigned int>(nextCol), dr, dc);
+		}
+	}
+
+	if(isWord && !foundLongerWord)
+	{
+		result.insert(word);
+	}
+	return isWord || foundLongerWord;
 }
